@@ -1,0 +1,26 @@
+name: fetch-audio-ksh
+on:
+  push:
+    branches: [fetch-audio-ksh]
+    paths: [tmp-ksh/urllist.txt]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fetch-audio-ksh
+      - name: download
+        run: |
+          cd tmp-ksh
+          while read id url; do curl -sSf -o "$id.mp3" "$url"; done < urllist.txt
+          ls -la
+      - name: commit
+        run: |
+          git config user.name "engfit-bot"
+          git config user.email "engfit-bot@users.noreply.github.com"
+          git add tmp-ksh/*.mp3
+          git commit -m "audio for ksh page"
+          git push origin fetch-audio-ksh
