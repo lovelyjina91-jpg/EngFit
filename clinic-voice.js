@@ -144,7 +144,8 @@
     if (cnt === 1 || cnt === true) return [kind + n];
     var r = []; for (var i = 1; i <= cnt; i++) r.push(kind + n + "_" + i); return r;
   }
-  function url(name) { return BASE + name + ".mp3?v=" + (CV.ver || "1"); }
+  // 12/06 교육청 듣기평가 5문제: items[i].src = ["audio/listen/..."] 처럼 공용 소리 경로를 그대로 씀
+  function url(name) { if (name.indexOf("audio/") === 0) return name + ".mp3?v=" + (CV.ver || "1"); return BASE + name + ".mp3?v=" + (CV.ver || "1"); }
   function stop() { playToken++; try { aud.pause(); } catch (e) {} try { if (PAGE) { clearTimeout(window.REPT); window.AUD.pause(); } } catch (e) {} }
   // 이름 목록을 차례로 재생, 끝나면 done(). 파일이 없거나 재생이 막히면 건너뜀. 안전장치: 한 파일당 최대 20초.
   function playSeq(names, done) {
@@ -293,6 +294,7 @@
     if (!greeted) { greeted = true; seq.push("g"); }
     if (it.k) seq.push("k" + n);
     seq = seq.concat(parts("q", n, it.q));
+    if (it.src) seq = seq.concat(it.src);
     var box = document.getElementById("choices");
     var bar = document.createElement("div");
     bar.className = "cv-bar";
