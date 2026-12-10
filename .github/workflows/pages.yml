@@ -1,0 +1,71 @@
+# 사이트 올리기 (Settings → Pages → Source 가 「GitHub Actions」일 때 씀)
+# GitHub 기본 올리기(deploy-pages)는 10분이 넘으면 스스로 취소해서,
+# 같은 일을 하되 최대 2시간까지 기다리는 올리기 단계를 직접 둠.
+name: 사이트 올리기
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment:
+      name: github-pages
+      url: https://lovelyjina91-jpg.github.io/EngFit/
+    steps:
+      - name: 설정 확인 (Source 가 GitHub Actions 일 때만 진행)
+        id: mode
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const p = await github.request('GET /repos/{owner}/{repo}/pages', { owner, repo });
+            core.info(`build_type: ${p.data.build_type}`);
+            core.setOutput('go', p.data.build_type === 'workflow' ? 'yes' : 'no');
+      - if: steps.mode.outputs.go == 'yes'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - if: steps.mode.outputs.go == 'yes'
+        uses: actions/configure-pages@v5
+      - if: steps.mode.outputs.go == 'yes'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: 올리기 (최대 2시간 기다림)
+        if: steps.mode.outputs.go == 'yes'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const arts = await github.rest.actions.listWorkflowRunArtifacts({ owner, repo, run_id: context.runId, per_page: 100 });
+            const art = arts.data.artifacts.find(a => a.name === 'github-pages');
+            if (!art) { core.setFailed('github-pages 묶음을 못 찾음'); return; }
+            const oidc = await core.getIDToken();
+            const made = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
+              owner, repo, artifact_id: art.id, pages_build_version: context.sha, oidc_token: oidc
+            });
+            const id = made.data.id || context.sha;
+            core.info(`deployment ${id} 시작`);
+            const start = Date.now(), LIMIT = 2 * 60 * 60 * 1000;
+            let last = '';
+            while (Date.now() - start < LIMIT) {
+              await new Promise(r => setTimeout(r, 15000));
+              let st;
+              try {
+                st = (await github.request('GET /repos/{owner}/{repo}/pages/deployments/{id}', { owner, repo, id })).data.status;
+              } catch (e) { core.warning(`상태 확인 실패: ${e.message}`); continue; }
+              if (st !== last) { core.info(`${Math.round((Date.now() - start) / 1000)}초: ${st}`); last = st; }
+              if (st === 'succeed') { core.info('올리기 성공'); return; }
+              if (/^deployment_(failed|lost|cancelled|content_failed|attempt_error)$/.test(st)) { core.setFailed(`올리기 실패: ${st}`); return; }
+            }
+            core.setFailed('2시간이 지나도 끝나지 않음');
