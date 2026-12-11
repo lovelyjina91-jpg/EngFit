@@ -1,0 +1,2 @@
+// clinic-osj-1210 듣기평가 소리 목록 (add_listen.ps1)
+var CLINIC_VOICE={id:"clinic-osj-1210",ver:"202612111120",noGreet:true,items:[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{"src":["audio/listen/k/11be2fd45add","audio/listen/A054/l1"]},{"src":["audio/listen/k/8894baff102c","audio/listen/A001/l1"]},{"src":["audio/listen/k/f283ede67495","audio/listen/A023/l1"]},{"src":["audio/listen/k/478c9ce5d694","audio/listen/A040/l1"]},{"src":["audio/listen/k/20ea835113ce","audio/listen/A052/l1"]}]};

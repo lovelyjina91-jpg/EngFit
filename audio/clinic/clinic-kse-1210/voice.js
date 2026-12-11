@@ -1,0 +1,2 @@
+// clinic-kse-1210 듣기평가 소리 목록 (add_listen.ps1)
+var CLINIC_VOICE={id:"clinic-kse-1210",ver:"202612111119",noGreet:true,items:[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{"src":["audio/listen/k/8858767a16f9","audio/listen/A004/l1"]},{"src":["audio/listen/k/644a59419d42","audio/listen/A016/l1","audio/listen/A016/l2"]},{"src":["audio/listen/k/20ea835113ce","audio/listen/A057/l1"]},{"src":["audio/listen/k/99a737e94962","audio/listen/A035/l1","audio/listen/A035/l2"]},{"src":["audio/listen/k/d9343b005fd9","audio/listen/A013/l1"]}]};
