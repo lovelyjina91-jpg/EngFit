@@ -281,7 +281,7 @@
 /* ================================================================
    설정 — 시범판
    ================================================================ */
-var LIB = { version: "pilot-2", preview: false };
+var LIB = { version: "pilot-3", preview: false };
 // 그림: img/<책id>-<쪽>.jpg (그림이 없으면 이모지가 대신 보임)
 function imgSrc(n) { return "img/" + n + ".jpg?v=2"; }
 function imgTag(n, alt) { return '<img src="' + imgSrc(n) + '" alt="' + esc(alt || "") + '" loading="lazy" onerror="this.remove()">'; }   // preview: true 이면 구글시트로 전송하지 않음
@@ -632,6 +632,7 @@ function pickVoice() {
 }
 function stopSpeak() {
   speakToken++;
+  stopAud();
   if (HAS_TTS) { try { speechSynthesis.cancel(); } catch (e) {} }
   clearHL();
   $("r-play").textContent = "▶ 이 페이지 듣기";
@@ -645,6 +646,41 @@ function speak(text, r, done) {
   function fin() { if (fired) return; fired = true; if (done) done(); }
   u.onend = fin; u.onerror = fin;
   speechSynthesis.speak(u);
+}
+/* 지나티처 녹음 (ElevenLabs) — audio/<책id>-<쪽>.mp3, 단어는 audio/w-<책id>.mp3 */
+var AUD = {"ph-red-van-1":[[0,1.52],[1.92,3.68]],"ph-red-van-2":[[0,2],[2.08,4.24]],"ph-red-van-3":[[0,0.64],[1.04,3.04],[3.52,4.96]],"ph-red-van-4":[[0,1.88],[2.16,3.92]],"ph-red-van-5":[[0,1.64],[1.84,4.24]],"w-ph-red-van":{"van":[0,0.64],"pack":[0.88,1.12],"packs":[1.12,2.3],"map":[2.44,3.28],"bump":[3.44,4],"rock":[4.24,5.2],"sad":[6.24,6.88],"truck":[7.28,7.84],"fix":[8.32,8.88],"again":[9.28,10.2],"sing":[10.48,11.28]},"ph-bugs-1":[[0,0.56],[0.8,1.96],[2.16,3.92]],"ph-bugs-2":[[0,2.08],[2.24,8.56]],"ph-bugs-3":[[0,3.04],[3.12,4.64]],"ph-bugs-4":[[0,1.72],[1.92,3.16],[3.36,5.52]],"ph-bugs-5":[[0,2.68],[2.88,4.72]],"w-ph-bugs":{"look":[0,0.48],"bug":[0.56,1.12],"bugs":[1.12,2.24],"little":[2.43,3.6],"legs":[3.68,4.56],"count":[4.72,5.66],"spots":[5.78,6.72],"leaf":[6.91,7.88],"fly":[8,8.8],"buzz":[8.99,10.56],"food":[10.96,11.52],"flower":[11.92,12.8],"busy":[13.04,13.6],"spot":[14,14.64],"today":[15.04,15.92]},"l2-lunchbox-1":[[0,2.2],[2.4,8.8]],"l2-lunchbox-2":[[0,4.8],[5.04,7.36]],"l2-lunchbox-3":[[0,1.44],[2,4.44],[4.64,6.8]],"l2-lunchbox-4":[[0,3.28],[3.52,5.6],[6.16,8.48]],"l2-lunchbox-5":[[0,3.48],[3.68,5.04],[5.12,6.8]],"l2-lunchbox-6":[[0,2],[2.16,3.92],[4.32,8.64]],"w-l2-lunchbox":{"loved":[0,0.72],"packed":[1.28,2.12],"favorite":[2.4,3.32],"lunch":[3.6,4.44],"sweet":[4.72,5.56],"bell":[5.84,6.56],"rang":[6.8,7.56],"opened":[7.76,8.6],"lunchbox":[8.8,9.88],"thought":[10.08,10.64],"seat":[11.12,11.8],"waited":[12,12.76],"finally":[12.96,13.8],"driver":[14,14.64],"smiled":[15.04,15.96],"held":[16.16,16.92],"yours":[17.12,17.92],"kept":[18.08,18.76],"safe":[18.96,19.68],"hugged":[19.84,20.52],"gave":[20.72,21.52]},"l2-penguins-1":[[0,3.76],[3.84,5.44]],"l2-penguins-2":[[0,3.28],[3.32,7.12]],"l2-penguins-3":[[0,3.76],[3.84,6.16]],"l2-penguins-4":[[0,3.28],[3.76,7.52]],"l2-penguins-5":[[0,1.28],[1.68,7.04]],"l2-penguins-6":[[0,2.24],[2.8,5.28]],"w-l2-penguins":{"penguins":[0,0.88],"coldest":[1.36,2.44],"earth":[2.72,3.28],"warm":[3.76,4.4],"thick":[4.88,5.44],"feathers":[5.92,6.64],"packed":[7.12,7.92],"close":[8.16,9],"together":[9.2,9.92],"coat":[10.4,11.12],"skin":[11.36,12],"layer":[12.48,13.04],"fat":[13.52,14.24],"huddle":[14.48,15.2],"hundreds":[15.44,16.24],"group":[16.56,17.12],"turns":[17.52,18.44],"outside":[18.64,19.64],"middle":[19.84,20.32],"everyone":[20.72,21.44],"beat":[21.84,22.64]},"l4-robot-paint-1":[[0,7.2],[7.44,9],[9.2,10.72],[11.12,13.28]],"l4-robot-paint-2":[[0,4.72],[4.8,7.68],[7.8,11.52]],"l4-robot-paint-3":[[0,6.4],[6.88,11.12]],"l4-robot-paint-4":[[0,1.52],[2,4.48],[4.96,7.28],[7.76,12.08]],"l4-robot-paint-5":[[0,5.84],[6.04,10.8]],"l4-robot-paint-6":[[0,2.76],[2.96,8],[8.24,13.28]],"w-l4-robot-paint":{"factory":[0,0.64],"edge":[0.8,1.76],"named":[2.24,3.04],"sorted":[3.28,4.08],"sorts":[4.32,5.16],"screws":[5.36,6.36],"mistake":[6.56,7.28],"cleaner":[7.68,8.24],"paints":[8.56,9.4],"station":[9.6,10.32],"sensors":[10.72,11.52],"buzzed":[11.92,12.64],"feeling":[12.96,13.6],"machines":[13.92,14.72],"quiet":[15.12,15.92],"dipped":[16.16,16.64],"metal":[17.04,17.52],"drew":[17.92,18.48],"single":[18.88,19.44],"cardboard":[19.84,20.56],"crooked":[20.88,21.44],"frowned":[21.76,22.56],"supposed":[22.72,23.6],"perfect":[23.84,24.48],"manager":[24.88,25.52],"hidden":[25.84,26.4],"shelf":[26.8,27.36],"instead":[27.6,28.52],"angry":[28.72,29.44],"pinned":[29.6,30.16],"workers":[30.48,31.2],"gather":[31.52,32.08],"newest":[32.48,33.12],"exactly":[33.36,34.48]},"l4-yawn-1":[[0,6.8],[6.88,11.2]],"l4-yawn-2":[[0,4.16],[4.4,11.12]],"l4-yawn-3":[[0,4.64],[4.92,11.36]],"l4-yawn-4":[[0,2.56],[2.64,8.88],[9,10.64]],"l4-yawn-5":[[0,8.16],[8.24,10.64]],"l4-yawn-6":[[0,7.16],[7.36,10.4]],"w-l4-yawn":{"yawn":[0,0],"yawns":[0.12,1.04],"yawning":[1.36,2.72],"adults":[2.81,3.56],"animals":[3.84,5.12],"yet":[5.2,5.68],"scientists":[5.84,7.63],"completely":[7.72,8.89],"popular":[8.98,10.01],"idea":[10.1,10.56],"cool":[10.64,11.68],"brain":[11.76,13.04],"breath":[13.28,14.32],"lower":[14.37,15.36],"temperature":[15.46,16.67],"slightly":[16.73,17.74],"bodies":[17.81,18.64],"oxygen":[18.75,19.84],"however":[19.94,20.9],"experiments":[20.99,22.32],"supported":[22.4,23.48],"believe":[23.56,24.4],"contagious":[24.48,25.72],"researchers":[25.72,26.32],"connected":[26.64,27.91],"empathy":[27.98,28.56],"ability":[28.88,29.6],"others":[29.92,30.56],"link":[30.64,31.39],"studied":[31.49,32.64],"remember":[32.88,33.84],"simple":[33.92,34.96],"mystery":[35.04,36]}};
+var player = new Audio(); player.preload = "auto";
+var segTimer = null;
+function audRate() { return rate < 0.8 ? 0.75 : 1; }
+function stopAud() { if (segTimer) { cancelAnimationFrame(segTimer); segTimer = null; } try { player.pause(); } catch (e) {} player.onended = null; }
+/* file 의 s~e 초 구간을 재생. 녹음이 없거나 실패하면 false → 기계 읽기로 대신 */
+function playSeg(file, s, e, r, onTick, done) {
+  stopAud();
+  var url = "audio/" + file + ".mp3?v=1", tok = speakToken, finished = false, tries = 0;
+  function fin() { if (finished) return; finished = true; stopAud(); if (tok === speakToken && done) done(); }
+  function loop() {
+    if (tok !== speakToken) { stopAud(); return; }
+    var t = player.currentTime;
+    if (t < s - 0.3 && tries < 20) { tries++; try { player.currentTime = s; } catch (x) {} segTimer = requestAnimationFrame(loop); return; }
+    if (onTick) onTick(t);
+    if (t >= e) { fin(); return; }
+    segTimer = requestAnimationFrame(loop);
+  }
+  function go() {
+    try { player.currentTime = s; } catch (x) {}
+    player.playbackRate = r;
+    var pr = player.play();
+    if (pr && pr.catch) pr.catch(function () { if (!finished) { finished = true; if (tok === speakToken && done) done(true); } });
+    player.onended = fin;
+    segTimer = requestAnimationFrame(loop);
+  }
+  if (player.getAttribute("data-f") !== url) {
+    player.setAttribute("data-f", url); player.src = url;
+    player.onerror = function () { if (!finished) { finished = true; if (tok === speakToken && done) done(true); } };
+    player.load();
+    if (player.readyState >= 1) go(); else player.addEventListener("loadedmetadata", function h() { player.removeEventListener("loadedmetadata", h); if (tok === speakToken) go(); });
+  } else go();
+  return true;
 }
 function clearHL() { var on = document.querySelectorAll(".sent.on"); for (var i = 0; i < on.length; i++) on[i].classList.remove("on"); }
 
@@ -660,7 +696,7 @@ function openBook(id) {
   cur = bookOf(id);
   var st = bstate(id);
   curPage = Math.min(st.page || 0, cur.pages.length - 1);
-  $("tts-warn").style.display = HAS_TTS ? "none" : "block";
+  $("tts-warn").style.display = (HAS_TTS || AUD[id + "-1"]) ? "none" : "block";
   renderPage();
   show("s-read");
 }
@@ -688,7 +724,10 @@ function renderPage() {
     var i = +this.getAttribute("data-i"), el = this;
     stopSpeak(); var tok = speakToken;
     el.classList.add("on");
-    speak(p.s[i], rate, function () { if (tok === speakToken) el.classList.remove("on"); });
+    var key = cur.id + "-" + (curPage + 1), rg = AUD[key] && AUD[key][i];
+    function off() { if (tok === speakToken) el.classList.remove("on"); }
+    if (rg) playSeg(key, rg[0], rg[1] + 0.12, audRate(), null, function (failed) { if (failed) speak(p.s[i], rate, off); else off(); });
+    else speak(p.s[i], rate, off);
   };
   var ws = $("r-text").querySelectorAll(".w");
   for (var m = 0; m < ws.length; m++) ws[m].onclick = function (e) {
@@ -697,7 +736,10 @@ function renderPage() {
     $("pop-en").textContent = this.textContent;
     $("pop-ko").textContent = cur.words[key];
     $("pop").style.display = "block";
-    stopSpeak(); speak(this.textContent, 0.8);
+    stopSpeak();
+    var wt = AUD["w-" + cur.id] && AUD["w-" + cur.id][key], said = this.textContent;
+    if (wt) playSeg("w-" + cur.id, wt[0], wt[1] + 0.1, 1, null, function (failed) { if (failed) speak(said, 0.8); });
+    else speak(said, 0.8);
   };
 }
 function playPage() {
@@ -705,13 +747,24 @@ function playPage() {
   stopSpeak();
   var tok = speakToken, p = cur.pages[curPage], ss = $("r-text").querySelectorAll(".sent");
   $("r-play").textContent = "⏸ 멈춤";
-  (function next(i) {
+  var key = cur.id + "-" + (curPage + 1), R = AUD[key];
+  function done() { clearHL(); $("r-play").textContent = "▶ 이 페이지 듣기"; }
+  if (R) {
+    var lastOn = -1;
+    playSeg(key, Math.max(0, R[0][0] - 0.05), R[R.length - 1][1] + 0.3, audRate(), function (t) {
+      var on = 0; for (var j = 0; j < R.length; j++) if (t >= R[j][0] - 0.05) on = j;
+      if (on !== lastOn) { clearHL(); ss[on].classList.add("on"); lastOn = on; }
+    }, function (failed) { if (failed) ttsPage(); else done(); });
+    return;
+  }
+  ttsPage();
+  function ttsPage() { (function next(i) {
     if (tok !== speakToken) return;
     clearHL();
     if (i >= p.s.length) { $("r-play").textContent = "▶ 이 페이지 듣기"; return; }
     ss[i].classList.add("on");
     speak(p.s[i], rate, function () { setTimeout(function () { next(i + 1); }, 250); });
-  })(0);
+  })(0); }
 }
 $("r-play").onclick = playPage;
 $("r-slow").onclick = function () { rate = 0.65; this.classList.add("on"); $("r-normal").classList.remove("on"); };
